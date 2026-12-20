@@ -11,6 +11,7 @@ API_VERSION = 1
 CONF_IMAGES = "images"
 CONF_IMAGE_WIDTH = "image_width"
 CONF_CORRECT_FORECAST = "correct_forecast"
+CONF_NOWCAST_FORECAST = "nowcast_forecast"
 DEFAULT_IMAGE_WIDTH = 1024
 
 # Options that point at local sensors which replace the airport observation.

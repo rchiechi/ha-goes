@@ -67,6 +67,7 @@ async def test_options_flow(hass: HomeAssistant, client, entry) -> None:
         {
             "temperature_entity": "sensor.outdoor_temp",
             "correct_forecast": True,
+            "nowcast_forecast": False,
             "images": ["radar"],
             "image_width": 1024,
         },
@@ -74,6 +75,7 @@ async def test_options_flow(hass: HomeAssistant, client, entry) -> None:
     assert result["type"] is FlowResultType.CREATE_ENTRY
     await hass.async_block_till_done()
     assert entry.options["temperature_entity"] == "sensor.outdoor_temp"
+    assert entry.options["nowcast_forecast"] is False
     # Saving the options reloads the entry: the image exists and the local sensor is used.
     assert hass.states.get("image.vitality_goes_regional_radar") is not None
     assert hass.states.get("weather.vitality_goes").attributes["temperature"] == 40

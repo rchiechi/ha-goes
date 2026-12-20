@@ -11,9 +11,6 @@ from homeassistant.components.weather import (
     WeatherEntityFeature,
 )
 from homeassistant.const import (
-    ATTR_UNIT_OF_MEASUREMENT,
-    STATE_UNAVAILABLE,
-    STATE_UNKNOWN,
     UnitOfLength,
     UnitOfPrecipitationDepth,
     UnitOfPressure,
@@ -24,18 +21,14 @@ from homeassistant.core import Event, EventStateChangedData, HomeAssistant, call
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.event import async_track_state_change_event
 from homeassistant.util import dt as dt_util
-from homeassistant.util.unit_conversion import (
-    PressureConverter,
-    SpeedConverter,
-    TemperatureConverter,
-)
 
-from . import forecast as fc
+from . import forecast as fc, nowcast as nc
 from .const import (
     CONF_APPARENT_TEMPERATURE,
     CONF_CORRECT_FORECAST,
     CONF_DEW_POINT,
     CONF_HUMIDITY,
+    CONF_NOWCAST_FORECAST,
     CONF_PRESSURE,
     CONF_TEMPERATURE,
     CONF_UV_INDEX,
@@ -48,6 +41,7 @@ from .const import (
 )
 from .coordinator import GoesBridgeConfigEntry, GoesBridgeCoordinator
 from .entity import STATION, GoesBridgeEntity
+from .local import local_value
 
 PARALLEL_UPDATES = 0
 
@@ -69,15 +63,6 @@ _FORECAST_KEYS = {
     "is_daytime": "is_daytime",
     "detailed_description": "detailed_description",
 }
-_CONVERTERS = {
-    CONF_TEMPERATURE: (TemperatureConverter, UnitOfTemperature.FAHRENHEIT),
-    CONF_DEW_POINT: (TemperatureConverter, UnitOfTemperature.FAHRENHEIT),
-    CONF_APPARENT_TEMPERATURE: (TemperatureConverter, UnitOfTemperature.FAHRENHEIT),
-    CONF_PRESSURE: (PressureConverter, UnitOfPressure.INHG),
-    CONF_WIND_SPEED: (SpeedConverter, UnitOfSpeed.MILES_PER_HOUR),
-    CONF_WIND_GUST: (SpeedConverter, UnitOfSpeed.MILES_PER_HOUR),
-}
-
 
 async def async_setup_entry(
     hass: HomeAssistant,
@@ -109,6 +94,7 @@ class GoesBridgeWeather(GoesBridgeEntity, WeatherEntity):
         options = coordinator.config_entry.options
         self._local = {key: options[key] for key in LOCAL_SENSORS if options.get(key)}
         self._correct = options.get(CONF_CORRECT_FORECAST, True)
+        self._use_nowcast = options.get(CONF_NOWCAST_FORECAST, True)
         self._forecasts: dict[str, list[dict[str, Any]]] = {}
         self._correction: dict[str, float] = {}
         self._rebuild()
@@ -136,26 +122,7 @@ class GoesBridgeWeather(GoesBridgeEntity, WeatherEntity):
     # ------------------------------------------------------------------ inputs
     def _local_value(self, key: str) -> float | None:
         """Reading of a configured local sensor in this entity's native unit."""
-        entity_id = self._local.get(key)
-        if entity_id is None or self.hass is None:
-            return None
-        state = self.hass.states.get(entity_id)
-        if state is None or state.state in (STATE_UNKNOWN, STATE_UNAVAILABLE):
-            return None
-        if dt_util.utcnow() - state.last_reported > LOCAL_MAX_AGE:
-            return None
-        try:
-            value = float(state.state)
-        except ValueError:
-            return None
-        converter = _CONVERTERS.get(key)
-        unit = state.attributes.get(ATTR_UNIT_OF_MEASUREMENT)
-        if converter and unit and unit != converter[1]:
-            try:
-                value = converter[0].convert(value, unit, converter[1])
-            except Exception:  # noqa: BLE001 - an unknown unit: do not guess
-                return None
-        return value
+        return local_value(self.hass, self._local.get(key), key)
 
     @property
     def _observation(self) -> dict[str, Any]:
@@ -192,6 +159,14 @@ class GoesBridgeWeather(GoesBridgeEntity, WeatherEntity):
             deltas = {**deltas, **fc.offsets(hourly, observed, now)}
         self._correction = deltas
         self._forecasts = fc.upcoming(fc.correct(forecast, deltas, reference), now)
+        if self._use_nowcast:
+            kind = nc.precipitation_type(
+                self._current(CONF_TEMPERATURE, "temperature"),
+                self._current(CONF_HUMIDITY, "humidity"),
+            )
+            self._forecasts["hourly"] = nc.apply_hourly(
+                self._forecasts["hourly"], self.coordinator.data.get("nowcast"), now, kind
+            )
 
     def _forecast(self, kind: str) -> list[Forecast] | None:
         entries = self._forecasts.get(kind)

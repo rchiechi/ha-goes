@@ -166,8 +166,72 @@ async def test_sensors_and_devices(hass: HomeAssistant, client, entry, state) ->
     assert sorted(d.name for d in devices) == ["Vitality GOES", "Vitality GOES Receiver"]
     # Every entity has a unique id, so all of them can be renamed and disabled in the UI.
     entities = er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)
-    assert len(entities) == 19
+    assert len(entities) == 24
     assert all(e.unique_id.startswith(entry.entry_id) for e in entities)
+
+
+@pytest.mark.freeze_time(NOW)
+async def test_rain_nowcast(hass: HomeAssistant, client, entry, state) -> None:
+    await _setup(hass, entry, {"correct_forecast": False})
+    chance = hass.states.get("sensor.vitality_goes_rain_probability_next_hour")
+    assert chance.state == "80"
+    assert chance.attributes["unit_of_measurement"] == "%"
+    assert chance.attributes["motion_from_bearing"] == 225
+    assert [s["probability"] for s in chance.attributes["steps"]] == [0, 12, 45, 80, 95, 60]
+    assert hass.states.get("sensor.vitality_goes_rain_expected_in").state == "44"
+    expected = hass.states.get("binary_sensor.vitality_goes_rain_expected")
+    assert expected.state == "on"
+    assert expected.attributes["expected_in"] == 44
+    assert hass.states.get("sensor.vitality_goes_rain_nowcast_radar_time").state == (
+        "2026-12-20T16:28:30+00:00"
+    )
+    # Airport observation 41 °F at 53 %: wet-bulb just under 34 °F.
+    kind = hass.states.get("sensor.vitality_goes_precipitation_type")
+    assert kind.state == "mixed"
+    assert kind.attributes["wet_bulb_temperature"] == pytest.approx(33.8, abs=0.1)
+
+    hourly = await _forecast(hass, "hourly")
+    assert hourly[0]["datetime"] == "2026-12-20T16:00:00Z"
+    assert [h["precipitation_probability"] for h in hourly[:3]] == [12, 95, 0]
+    assert hourly[1]["condition"] == "snowy-rainy"
+    assert hourly[2]["condition"] == "sunny"
+
+
+@pytest.mark.freeze_time(NOW)
+async def test_rain_nowcast_with_local_sensors_and_switched_off(
+    hass: HomeAssistant, client, entry
+) -> None:
+    hass.states.async_set("sensor.outdoor_temp", "10", {"unit_of_measurement": "°C"})
+    hass.states.async_set("sensor.outdoor_rh", "85", {"unit_of_measurement": "%"})
+    await _setup(
+        hass,
+        entry,
+        {
+            "temperature_entity": "sensor.outdoor_temp",
+            "humidity_entity": "sensor.outdoor_rh",
+            "correct_forecast": False,
+            "nowcast_forecast": False,
+        },
+    )
+    assert hass.states.get("sensor.vitality_goes_precipitation_type").state == "rain"
+    hass.states.async_set("sensor.outdoor_temp", "0.5", {"unit_of_measurement": "°C"})
+    await hass.async_block_till_done()
+    assert hass.states.get("sensor.vitality_goes_precipitation_type").state == "snow"
+    # The sensors still report, the hourly forecast is left alone.
+    assert hass.states.get("binary_sensor.vitality_goes_rain_expected").state == "on"
+    hourly = await _forecast(hass, "hourly")
+    assert [h["precipitation_probability"] for h in hourly[:3]] == [0, 0, 0]
+
+
+@pytest.mark.freeze_time(NOW)
+async def test_no_nowcast(hass: HomeAssistant, client, entry, state) -> None:
+    state["nowcast"] = None
+    await _setup(hass, entry)
+    assert hass.states.get("sensor.vitality_goes_rain_probability_next_hour").state == "unknown"
+    assert hass.states.get("sensor.vitality_goes_rain_expected_in").state == "unknown"
+    assert hass.states.get("binary_sensor.vitality_goes_rain_expected").state == "unknown"
+    hourly = await _forecast(hass, "hourly")
+    assert hourly[1]["precipitation_probability"] == 0
 
 
 @pytest.mark.freeze_time(NOW)

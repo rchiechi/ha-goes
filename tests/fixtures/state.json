@@ -2846,6 +2846,63 @@
   "timezone": "America/New_York",
   "zone": "XXZ001"
  },
+ "nowcast": {
+  "current": {
+   "dbz": 0,
+   "raining": false
+  },
+  "issued": "2026-12-20T16:28:30Z",
+  "motion": {
+   "from_bearing": 225,
+   "speed": 35.2
+  },
+  "rain_dbz": 20,
+  "source": "RADSTHES",
+  "steps": [
+   {
+    "datetime": "2026-12-20T16:43:30Z",
+    "dbz": 0,
+    "minutes": 15,
+    "probability": 0,
+    "source": "RADSTHES"
+   },
+   {
+    "datetime": "2026-12-20T16:58:30Z",
+    "dbz": 0,
+    "minutes": 30,
+    "probability": 12,
+    "source": "RADSTHES"
+   },
+   {
+    "datetime": "2026-12-20T17:13:30Z",
+    "dbz": 22,
+    "minutes": 45,
+    "probability": 45,
+    "source": "RADSTHES"
+   },
+   {
+    "datetime": "2026-12-20T17:28:30Z",
+    "dbz": 31,
+    "minutes": 60,
+    "probability": 80,
+    "source": "RADSTHES"
+   },
+   {
+    "datetime": "2026-12-20T17:43:30Z",
+    "dbz": 42,
+    "minutes": 75,
+    "probability": 95,
+    "source": "RADSTHES"
+   },
+   {
+    "datetime": "2026-12-20T17:58:30Z",
+    "dbz": 25,
+    "minutes": 90,
+    "probability": 60,
+    "source": "RADSTHES"
+   }
+  ]
+ },
  "observation": {
   "available": true,
   "condition": "sunny",
@@ -2908,7 +2965,7 @@
   "visibility": "mi",
   "wind_speed": "mph"
  },
- "version": "0.1.0",
+ "version": "0.2.0",
  "zone_forecast": {
   "headlines": [],
   "issued": "2026-12-20T13:48:00Z",

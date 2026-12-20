@@ -1,4 +1,4 @@
-"""Binary sensors: active alert, receiver lock states, feed health."""
+"""Binary sensors: active alert, rain expected, receiver lock states, feed health."""
 
 from __future__ import annotations
 
@@ -14,6 +14,9 @@ from homeassistant.components.binary_sensor import (
 from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
+from homeassistant.util import dt as dt_util
+
+from . import nowcast as nc
 
 from .coordinator import GoesBridgeConfigEntry, GoesBridgeCoordinator
 from .entity import RECEIVER, STATION, GoesBridgeEntity
@@ -43,6 +46,16 @@ def _backfill_attrs(data: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _rain_attrs(data: dict[str, Any]) -> dict[str, Any]:
+    now = dt_util.utcnow()
+    nowcast = data.get("nowcast")
+    return {
+        "expected_in": nc.expected_in(nowcast, now),
+        "probability": nc.probability(nowcast, now),
+        "raining_now": nc.raining_now(nowcast, now),
+    }
+
+
 @dataclass(frozen=True, kw_only=True)
 class GoesBinaryDescription(BinarySensorEntityDescription):
     """Describes one binary sensor."""
@@ -60,6 +73,13 @@ BINARY_SENSORS: tuple[GoesBinaryDescription, ...] = (
         device_class=BinarySensorDeviceClass.SAFETY,
         value_fn=lambda d: bool(d.get("alerts")),
         attrs_fn=_alert_attrs,
+    ),
+    GoesBinaryDescription(
+        key="rain_expected",
+        translation_key="rain_expected",
+        device=STATION,
+        value_fn=lambda d: nc.expected(d.get("nowcast"), dt_util.utcnow()),
+        attrs_fn=_rain_attrs,
     ),
     GoesBinaryDescription(
         key="receiving",

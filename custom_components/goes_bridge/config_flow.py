@@ -19,6 +19,7 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from .const import (
     CONF_CORRECT_FORECAST,
     CONF_IMAGE_WIDTH,
+    CONF_NOWCAST_FORECAST,
     CONF_IMAGES,
     DEFAULT_IMAGE_WIDTH,
     DEFAULT_NAME,
@@ -136,6 +137,9 @@ class GoesBridgeOptionsFlow(OptionsFlowWithReload):
             )
         fields[
             vol.Required(CONF_CORRECT_FORECAST, default=options.get(CONF_CORRECT_FORECAST, True))
+        ] = selector.BooleanSelector()
+        fields[
+            vol.Required(CONF_NOWCAST_FORECAST, default=options.get(CONF_NOWCAST_FORECAST, True))
         ] = selector.BooleanSelector()
         fields[vol.Optional(CONF_IMAGES, default=options.get(CONF_IMAGES, []))] = (
             selector.SelectSelector(

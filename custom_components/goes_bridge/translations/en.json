@@ -47,13 +47,15 @@
           "wind_bearing_entity": "Wind direction",
           "uv_index_entity": "UV index",
           "correct_forecast": "Correct the forecast with current measurements",
+          "nowcast_forecast": "Use the radar nowcast in the hourly forecast",
           "images": "Images",
           "image_width": "Image width"
         },
         "data_description": {
           "correct_forecast": "Shifts the first hours of the forecast toward the current temperature and dew point (local sensors if set, otherwise the airport observation). The shift fades out over about 12 hours.",
           "images": "Each selected product becomes an image entity showing its newest frame.",
-          "wind_bearing_entity": "A sensor reporting degrees."
+          "wind_bearing_entity": "A sensor reporting degrees.",
+          "nowcast_forecast": "For the hours covered by the rain nowcast (about the next 90 minutes), the chance of precipitation comes from the radar, and the condition becomes rain or snow when it is likely."
         }
       }
     }
@@ -107,6 +109,23 @@
       },
       "last_file": {
         "name": "Last file received"
+      },
+      "rain_probability": {
+        "name": "Rain probability next hour"
+      },
+      "rain_expected_in": {
+        "name": "Rain expected in"
+      },
+      "nowcast_issued": {
+        "name": "Rain nowcast radar time"
+      },
+      "precipitation_type": {
+        "name": "Precipitation type",
+        "state": {
+          "rain": "Rain",
+          "mixed": "Mixed",
+          "snow": "Snow"
+        }
       }
     },
     "binary_sensor": {
@@ -124,6 +143,9 @@
       },
       "backfill": {
         "name": "Backfill in use"
+      },
+      "rain_expected": {
+        "name": "Rain expected"
       }
     }
   }
