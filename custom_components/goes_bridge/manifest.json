@@ -1,0 +1,12 @@
+{
+  "domain": "goes_bridge",
+  "name": "GOES Bridge",
+  "codeowners": ["@rchiechi"],
+  "config_flow": true,
+  "documentation": "https://github.com/rchiechi/ha-goes",
+  "integration_type": "service",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/rchiechi/ha-goes/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}

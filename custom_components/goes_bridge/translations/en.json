@@ -1,0 +1,130 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to goes-bridge",
+        "description": "Enter the address of the machine running the goes-bridge service next to your GOES receiver.",
+        "data": {
+          "host": "Host",
+          "port": "Port",
+          "name": "Name"
+        },
+        "data_description": {
+          "host": "Hostname or IP address of the goes-bridge service.",
+          "name": "Name of the weather device. Entity IDs are derived from it."
+        }
+      },
+      "reconfigure": {
+        "title": "Change the goes-bridge address",
+        "data": {
+          "host": "Host",
+          "port": "Port"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Could not reach a goes-bridge service at that address."
+    },
+    "abort": {
+      "already_configured": "This station is already configured.",
+      "reconfigure_successful": "The address was updated.",
+      "different_station": "That address belongs to a different station."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "GOES Bridge options",
+        "description": "Local sensors replace the airport observation in the weather entity's current conditions. All of them are optional.",
+        "data": {
+          "temperature_entity": "Outdoor temperature",
+          "humidity_entity": "Outdoor humidity",
+          "dew_point_entity": "Dew point",
+          "apparent_temperature_entity": "Feels-like temperature",
+          "pressure_entity": "Pressure",
+          "wind_speed_entity": "Wind speed",
+          "wind_gust_entity": "Wind gust",
+          "wind_bearing_entity": "Wind direction",
+          "uv_index_entity": "UV index",
+          "correct_forecast": "Correct the forecast with current measurements",
+          "images": "Images",
+          "image_width": "Image width"
+        },
+        "data_description": {
+          "correct_forecast": "Shifts the first hours of the forecast toward the current temperature and dew point (local sensors if set, otherwise the airport observation). The shift fades out over about 12 hours.",
+          "images": "Each selected product becomes an image entity showing its newest frame.",
+          "wind_bearing_entity": "A sensor reporting degrees."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "summary": {
+        "name": "Summary"
+      },
+      "zone_forecast": {
+        "name": "Zone forecast"
+      },
+      "alerts": {
+        "name": "Alerts",
+        "unit_of_measurement": "alerts"
+      },
+      "forecast_issued": {
+        "name": "Forecast issued"
+      },
+      "observation_time": {
+        "name": "Observation time"
+      },
+      "forecast_source": {
+        "name": "Forecast source",
+        "state": {
+          "satellite": "Satellite",
+          "backfill": "Backfill"
+        }
+      },
+      "observation_source": {
+        "name": "Observation source",
+        "state": {
+          "satellite": "Satellite",
+          "backfill": "Backfill"
+        }
+      },
+      "snr": {
+        "name": "SNR"
+      },
+      "peak_snr": {
+        "name": "Peak SNR"
+      },
+      "viterbi_ber": {
+        "name": "Viterbi BER"
+      },
+      "frequency_offset": {
+        "name": "Frequency offset"
+      },
+      "rs_avg": {
+        "name": "Reed-Solomon corrections"
+      },
+      "last_file": {
+        "name": "Last file received"
+      }
+    },
+    "binary_sensor": {
+      "alert": {
+        "name": "Alert"
+      },
+      "receiving": {
+        "name": "Receiving"
+      },
+      "viterbi_lock": {
+        "name": "Viterbi lock"
+      },
+      "deframer_lock": {
+        "name": "Deframer lock"
+      },
+      "backfill": {
+        "name": "Backfill in use"
+      }
+    }
+  }
+}
