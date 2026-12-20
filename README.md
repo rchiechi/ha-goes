@@ -5,7 +5,8 @@ as native Home Assistant entities.
 
 The data comes off the air: National Weather Service text products and imagery relayed by
 GOES-East/West (EMWIN/HRIT), received with [SatDump](https://github.com/SatDump/SatDump). This
-integration does not decode anything itself. It talks to **goes-bridge**, a small companion
+integration does not decode anything itself. It talks to
+[**goes-bridge**](https://github.com/rchiechi/goes-bridge), a small companion
 service that runs on the receiving machine next to
 [Vitality GOES](https://github.com/JVital2013/vitality-goes) and serves the parsed data as
 JSON. You need that service running on your network; the integration only asks for its address.
@@ -60,6 +61,9 @@ Long texts (discussion, zone forecast, alert bodies) are kept out of the recorde
 
 ## Install
 
+0. Set up [goes-bridge](https://github.com/rchiechi/goes-bridge) on the machine that runs
+   SatDump. Its README describes the whole chain (SatDump, Vitality GOES, the service) and
+   what to change for a station in another region.
 1. In HACS, add this repository as a custom repository of type *Integration*, then install
    **GOES Bridge** and restart Home Assistant.
 2. *Settings → Devices & services → Add integration → GOES Bridge*. Enter the host and port
